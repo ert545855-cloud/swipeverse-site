@@ -18,17 +18,26 @@
     items.forEach(el => io.observe(el));
   } else items.forEach(el => el.classList.add('in'));
 
-  /* contact form → mail draft */
+  /* contact form → server (contact.php) */
   const form = document.querySelector('[data-contact-form]');
   if (form) {
     const status = form.querySelector('.form-status');
-    form.addEventListener('submit', (ev) => {
+    const btn = form.querySelector('button[type="submit"]');
+    const show = (msg, ok) => { status.textContent = msg; status.classList.toggle('err', !ok); };
+    const q = new URLSearchParams(location.search);
+    if (q.get('sent')) show(form.dataset.ok, true);
+    else if (q.get('error')) show(form.dataset[q.get('error')] || form.dataset.err, false);
+    form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       if (!form.reportValidity()) return;
-      const d = new FormData(form);
-      const body = `${form.dataset.name}: ${d.get('name')}\n${form.dataset.email}: ${d.get('email')}\n\n${d.get('message')}`;
-      location.href = `mailto:info@swipeverse.net?subject=${encodeURIComponent(d.get('subject'))}&body=${encodeURIComponent(body)}`;
-      if (status) status.textContent = form.dataset.status;
+      btn.disabled = true; show(form.dataset.sending, true);
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) { form.reset(); show(form.dataset.ok, true); }
+        else show(form.dataset[data.code] || form.dataset.err, false);
+      } catch (e) { show(form.dataset.err, false); }
+      btn.disabled = false;
     });
   }
 

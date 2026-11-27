@@ -36,8 +36,8 @@
   <link rel="manifest" href="/site.webmanifest">
   
   <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/site.css?v=7">
-  <script src="/assets/site.js?v=7" defer></script>
+  <link rel="stylesheet" href="/assets/site.css?v=8">
+  <script src="/assets/site.js?v=8" defer></script>
 </head>
 <body class="sub">
   <canvas id="world" aria-hidden="true"></canvas><div class="world-veil" aria-hidden="true"></div>
@@ -54,14 +54,16 @@
     <section class="section" style="padding-top:20px"><div class="shell contact-grid">
       <section class="contact-card glass neon-border reveal" aria-labelledby="form-h">
         <h2 id="form-h" style="font-size:1.9rem">Send a message</h2>
-        <form class="form" data-contact-form data-name="Full name" data-email="Email address" data-status="Opening your email app…">
+        <form class="form" action="/contact.php" method="post" data-contact-form data-sending="Sending…" data-ok="Thank you! Your message reached us, we'll get back to you soon." data-err="The message couldn't be sent. Please write to info@swipeverse.net directly." data-rate="Too many messages sent, please try again a bit later." data-invalid="Please fill in all fields correctly.">
+          <input type="hidden" name="lang" value="en">
+          <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
           <label>Full name<input name="name" autocomplete="name" maxlength="120" required></label>
           <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
           <label>Subject<input name="subject" maxlength="120" required></label>
           <label>Your message<textarea name="message" rows="5" maxlength="2000" required></textarea></label>
-          <p class="note">The form opens a draft in your email app with your details.</p>
-          <button type="submit" class="btn btn-primary" style="justify-self:start">Open email draft <span class="arrow" aria-hidden="true">→</span></button>
-          <div class="form-status" role="status"></div>
+          <p class="note">Your message goes straight to our team; we'll reply by email as soon as we can.</p>
+          <button type="submit" class="btn btn-primary" style="justify-self:start">Send message <span class="arrow" aria-hidden="true">→</span></button>
+          <div class="form-status" role="status" aria-live="polite"></div>
         </form>
       </section>
       <aside class="contact-card glass reveal">

@@ -308,3 +308,6 @@ p { margin: 0; }
 @media (min-width: 761px) and (max-width: 1100px) { .nav a { padding: 9px 10px; font-size: .9rem; } }
 .contact-line .ic-ig { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
 .contact-line .ic-ig svg { width: 28px; height: 28px; }
+.hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+.form-status.err { color: #ff7a9a; }
+.btn[disabled] { opacity: .6; cursor: progress; transform: none; }

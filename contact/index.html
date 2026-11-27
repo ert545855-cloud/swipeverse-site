@@ -36,8 +36,8 @@
   <link rel="manifest" href="/site.webmanifest">
   
   <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/site.css?v=7">
-  <script src="/assets/site.js?v=7" defer></script>
+  <link rel="stylesheet" href="/assets/site.css?v=8">
+  <script src="/assets/site.js?v=8" defer></script>
 </head>
 <body class="sub">
   <canvas id="world" aria-hidden="true"></canvas><div class="world-veil" aria-hidden="true"></div>
@@ -54,14 +54,16 @@
     <section class="section" style="padding-top:20px"><div class="shell contact-grid">
       <section class="contact-card glass neon-border reveal" aria-labelledby="form-h">
         <h2 id="form-h" style="font-size:1.9rem">Mesaj gönder</h2>
-        <form class="form" data-contact-form data-name="Ad soyad" data-email="E-posta adresi" data-status="E-posta uygulaman açılıyor…">
+        <form class="form" action="/contact.php" method="post" data-contact-form data-sending="Gönderiliyor…" data-ok="Teşekkürler! Mesajın bize ulaştı, en kısa sürede dönüş yapacağız." data-err="Mesaj gönderilemedi. Lütfen info@swipeverse.net adresine doğrudan yaz." data-rate="Çok fazla mesaj gönderildi, lütfen biraz sonra tekrar dene." data-invalid="Lütfen tüm alanları doğru doldur.">
+          <input type="hidden" name="lang" value="tr">
+          <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
           <label>Ad soyad<input name="name" autocomplete="name" maxlength="120" required></label>
           <label>E-posta adresi<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
           <label>Konu<input name="subject" maxlength="120" required></label>
           <label>Mesajın<textarea name="message" rows="5" maxlength="2000" required></textarea></label>
-          <p class="note">Form, bilgilerinle e-posta uygulamanda bir taslak açar.</p>
-          <button type="submit" class="btn btn-primary" style="justify-self:start">E-posta taslağını aç <span class="arrow" aria-hidden="true">→</span></button>
-          <div class="form-status" role="status"></div>
+          <p class="note">Mesajın doğrudan ekibimize iletilir, en kısa sürede e-posta ile dönüş yaparız.</p>
+          <button type="submit" class="btn btn-primary" style="justify-self:start">Mesajı gönder <span class="arrow" aria-hidden="true">→</span></button>
+          <div class="form-status" role="status" aria-live="polite"></div>
         </form>
       </section>
       <aside class="contact-card glass reveal">
