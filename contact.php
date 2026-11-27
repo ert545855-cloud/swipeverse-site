@@ -4,7 +4,6 @@ declare(strict_types=1);
 date_default_timezone_set('Europe/Istanbul');
 
 const TO_EMAIL   = 'info@swipeverse.net';
-const FROM_EMAIL = 'info@swipeverse.net';
 const RATE_LIMIT = 5;      // max messages
 const RATE_WINDOW = 3600;  // per hour, per IP
 
@@ -75,8 +74,11 @@ $body = "swipeverse.net iletişim formundan yeni mesaj\n"
       . "----------------------------------------\n"
       . "Yanıtla'ya basarak doğrudan {$email} adresine cevap verebilirsin.\n";
 
+// Hostinger rejects web-server mail that claims From: @swipeverse.net (SPF/DMARC mismatch),
+// so the server's own sender address is kept and only the display name is set.
+$serverFrom = (string)ini_get('sendmail_from');
 $headers = [
-    'From: ' . $encode('SwipeVerse Web Sitesi') . ' <' . FROM_EMAIL . '>',
+    ($serverFrom !== '' ? 'From: ' . $encode('SwipeVerse Web Sitesi') . ' <' . $serverFrom . '>' : 'X-Sender-Name: SwipeVerse Web Sitesi'),
     'Reply-To: ' . $encode($name) . ' <' . $email . '>',
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
@@ -84,7 +86,7 @@ $headers = [
     'X-Mailer: SwipeVerse-Contact',
 ];
 
-$sent = @mail(TO_EMAIL, $mailSubject, $body, implode("\r\n", $headers), '-f' . FROM_EMAIL);
+$sent = @mail(TO_EMAIL, $mailSubject, $body, implode("\r\n", $headers));
 
 if ($sent) {
     $hits[] = $now;
