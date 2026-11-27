@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /swipeup/
+Disallow: /en/swipeup/
+
+Sitemap: https://swipeverse.net/sitemap.xml
