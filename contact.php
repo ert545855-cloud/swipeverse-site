@@ -2,6 +2,7 @@
 // SwipeVerse contact form -> info@swipeverse.net
 declare(strict_types=1);
 date_default_timezone_set('Europe/Istanbul');
+require __DIR__ . '/mail-lib.php';
 
 const TO_EMAIL   = 'info@swipeverse.net';
 const RATE_LIMIT = 5;      // max messages
@@ -60,8 +61,6 @@ if (count($hits) >= RATE_LIMIT) {
     respond(false, 'rate', $isAjax, $back);
 }
 
-$encode = static fn(string $s): string => '=?UTF-8?B?' . base64_encode($s) . '?=';
-$mailSubject = $encode('SwipeVerse İletişim: ' . $subject);
 $body = "swipeverse.net iletişim formundan yeni mesaj\n"
       . "----------------------------------------\n"
       . "Ad soyad : {$name}\n"
@@ -74,19 +73,14 @@ $body = "swipeverse.net iletişim formundan yeni mesaj\n"
       . "----------------------------------------\n"
       . "Yanıtla'ya basarak doğrudan {$email} adresine cevap verebilirsin.\n";
 
-// Hostinger rejects web-server mail that claims From: @swipeverse.net (SPF/DMARC mismatch),
-// so the server's own sender address is kept and only the display name is set.
-$serverFrom = (string)ini_get('sendmail_from');
-$headers = [
-    ($serverFrom !== '' ? 'From: ' . $encode('SwipeVerse Web Sitesi') . ' <' . $serverFrom . '>' : 'X-Sender-Name: SwipeVerse Web Sitesi'),
-    'Reply-To: ' . $encode($name) . ' <' . $email . '>',
-    'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: 8bit',
-    'X-Mailer: SwipeVerse-Contact',
-];
-
-$sent = @mail(TO_EMAIL, $mailSubject, $body, implode("\r\n", $headers));
+$cfg = sv_mail_config();
+if ($cfg === null) {
+    error_log('SwipeVerse contact: mail not configured (open /setup-mail.php)');
+    respond(false, 'send', $isAjax, $back);
+}
+$err = sv_smtp_send($cfg, TO_EMAIL, 'SwipeVerse İletişim: ' . $subject, $body, $email, $name);
+if ($err !== null) error_log('SwipeVerse contact SMTP error: ' . $err);
+$sent = $err === null;
 
 if ($sent) {
     $hits[] = $now;
