@@ -1,49 +1,67 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" class="no-js">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0b12">
-  <meta name="description" content="SwipeVerse ile iş birliği teklifin hakkında iletişime geç.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05040d">
   <title>İletişim | SwipeVerse</title>
+  <meta name="description" content="SwipeVerse ile iletişime geç: info@swipeverse.net, Instagram @swipe.verse.">
   <link rel="canonical" href="https://swipeverse.net/contact/">
   <link rel="alternate" hreflang="tr" href="https://swipeverse.net/contact/">
   <link rel="alternate" hreflang="en" href="https://swipeverse.net/en/contact/">
   <link rel="alternate" hreflang="x-default" href="https://swipeverse.net/contact/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="İletişim | SwipeVerse">
+  <meta property="og:description" content="SwipeVerse ile iletişime geç: info@swipeverse.net, Instagram @swipe.verse.">
+  <meta property="og:url" content="https://swipeverse.net/contact/">
+  <meta property="og:image" content="https://swipeverse.net/assets/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/site.css">
-  <script src="/assets/site.js" defer></script>
+  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/site.css?v=3">
+  <script src="/assets/site.js?v=3" defer></script>
 </head>
-<body>
+<body class="sub">
+  <canvas id="world" aria-hidden="true"></canvas><div class="world-veil" aria-hidden="true"></div>
   <a class="skip" href="#main">İçeriğe geç</a>
   <header class="site-header"><div class="shell topbar">
-    <a class="brand brand-logo" href="/"><img src="/assets/logo-lockup.webp" alt="SwipeVerse" width="431" height="120"></a><nav class="navigation" aria-label="Ana menü"><a href="/">Ana Sayfa</a><a href="/swipeup/">SwipeUp</a><a href="/projects/">Projeler</a><a href="/contact/" aria-current="page">İletişim</a></nav>
-    <nav class="languages" aria-label="Site dili"><span lang="tr" aria-current="true">TR</span><a href="/en/contact/" lang="en" hreflang="en" aria-label="English">EN</a></nav>
+    <a class="brand" href="/"><img src="/assets/logo-lockup.webp" alt="SwipeVerse" width="431" height="120"></a>
+    <nav class="nav" id="nav" aria-label="Ana menü"><a href="/">Ana Sayfa</a><a href="/about/">Hakkımızda</a><a href="/projects/">Projelerimiz</a><a href="/contact/" aria-current="page">İletişim</a></nav>
+    <nav class="lang" aria-label="Site dili"><span lang="tr" aria-current="true">TR</span><a href="/en/contact/" lang="en" hreflang="en">EN</a></nav>
+    <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menüyü aç"><span></span></button>
   </div></header>
-  <main id="main"><section class="shell page-intro"><p class="eyebrow">SwipeVerse</p>
-      <h1>İş birliği için iletişim</h1><p class="intro">SwipeVerse projeleriyle ilgili iş birliği teklifini bizimle paylaş.</p>
-    </section><div class="shell contact-grid">
-      <section class="card card-body" aria-label="İş birliği için iletişim">
-        <form class="contact-form" data-contact-form data-recipient="mailto:info@swipeverse.net" data-name="Ad soyad" data-email="E-posta adresi" data-status="E-posta taslağını uygulamandan gönderebilirsin.">
+  <main id="main">
+
+    <section class="shell page-intro"><span class="eyebrow">İletişim</span><h1>Bir fikrin mi var? <span class="grad">Konuşalım.</span></h1><p class="lead">İş birliği, yatırım, basın ya da kullanıcı geri bildirimi için bize ulaş. En kısa sürede dönüş yaparız.</p></section>
+    <section class="section" style="padding-top:20px"><div class="shell contact-grid">
+      <section class="contact-card glass neon-border reveal" aria-labelledby="form-h">
+        <h2 id="form-h" style="font-size:1.9rem">Mesaj gönder</h2>
+        <form class="form" data-contact-form data-name="Ad soyad" data-email="E-posta adresi" data-status="E-posta uygulaman açılıyor…">
           <label>Ad soyad<input name="name" autocomplete="name" maxlength="120" required></label>
           <label>E-posta adresi<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
           <label>Konu<input name="subject" maxlength="120" required></label>
-          <label>İş birliği önerin<textarea name="message" rows="5" maxlength="1500" required></textarea></label>
-          <p>Form, girdiğin bilgilerle e-posta uygulamanda bir taslak açar.</p>
-          <button type="submit" class="button primary" disabled>E-posta taslağını aç <span aria-hidden="true">↗</span></button>
+          <label>Mesajın<textarea name="message" rows="5" maxlength="2000" required></textarea></label>
+          <p class="note">Form, bilgilerinle e-posta uygulamanda bir taslak açar.</p>
+          <button type="submit" class="btn btn-primary" style="justify-self:start">E-posta taslağını aç <span class="arrow" aria-hidden="true">→</span></button>
           <div class="form-status" role="status"></div>
         </form>
       </section>
-      <aside class="card card-body"><h2 style="font-size:1.85rem">Doğrudan iletişim</h2>
-        <p>E-posta veya Instagram üzerinden de bize ulaşabilirsin.</p>
-        <a class="text-link" href="mailto:info@swipeverse.net">info@swipeverse.net <span aria-hidden="true">↗</span></a>
-        <a class="text-link" href="https://www.instagram.com/swipe.verse/" target="_blank" rel="noopener">Instagram: @swipe.verse <span aria-hidden="true">↗</span></a>
+      <aside class="contact-card glass reveal">
+        <h2 style="font-size:1.9rem">Doğrudan ulaş</h2><p style="color:var(--muted)">E-posta veya Instagram üzerinden de bize yazabilirsin.</p>
+        <a class="contact-line" href="mailto:info@swipeverse.net"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span><span><small>E-posta</small><b>info@swipeverse.net</b></span></a>
+        <a class="contact-line" href="https://www.instagram.com/swipe.verse/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="#fff" stroke="none"/></svg></span><span><small>Instagram</small><b>@swipe.verse</b></span></a>
+        <a class="contact-line" href="https://swipeup.live" target="_blank" rel="noopener"><span class="ic"><img src="/assets/img/swipeup-icon.png" alt="" width="48" height="48" style="border-radius:14px"></span><span><small style="text-transform:none;letter-spacing:.02em">SwipeUp</small><b>swipeup.live</b></span></a>
       </aside>
-    </div></main>
-  <footer class="site-footer"><div class="shell"><a class="brand brand-logo" href="/"><img src="/assets/logo-lockup.webp" alt="SwipeVerse" width="431" height="120"></a>
-    <nav class="footer-links" aria-label="Alt menü"><a href="/">Ana Sayfa</a><a href="/swipeup/">SwipeUp</a><a href="/projects/">Projeler</a><a href="/contact/" aria-current="page">İletişim</a><a href="https://www.instagram.com/swipe.verse/" target="_blank" rel="noopener">Instagram</a></nav>
-    <small>© SwipeVerse</small>
+    </div></section>
+  </main>
+  <footer class="site-footer"><div class="shell">
+    <div class="foot">
+      <div><a class="brand" href="/"><img src="/assets/logo-lockup.webp" alt="SwipeVerse" width="431" height="120" loading="lazy"></a><p>İnsanları buluşturan sosyal platformlar ve birlikte oynanan mobil oyunlar geliştiren dijital ürün stüdyosu.</p></div>
+      <div><h4>Sayfalar</h4><ul><li><a href="/">Ana Sayfa</a></li><li><a href="/about/">Hakkımızda</a></li><li><a href="/projects/">Projelerimiz</a></li><li><a href="/contact/">İletişim</a></li></ul></div>
+      <div><h4>İletişim</h4><ul><li><a href="mailto:info@swipeverse.net">info@swipeverse.net</a></li><li><a href="https://www.instagram.com/swipe.verse/" target="_blank" rel="noopener">Instagram @swipe.verse</a></li><li><a href="https://swipeup.live" target="_blank" rel="noopener">swipeup.live</a></li></ul></div>
+    </div>
+    <div class="copy"><span>© 2026 SwipeVerse. Tüm hakları saklıdır.</span><span>Kaydır • Eşleş • Oyna</span></div>
   </div></footer>
 </body>
 </html>
