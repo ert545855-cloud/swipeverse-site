@@ -198,3 +198,5 @@ p { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+.contact-grid aside .text-link { display: block; width: fit-content; }
