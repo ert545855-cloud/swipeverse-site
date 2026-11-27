@@ -61,24 +61,35 @@ if (count($hits) >= RATE_LIMIT) {
     respond(false, 'rate', $isAjax, $back);
 }
 
-$body = "swipeverse.net iletişim formundan yeni mesaj\n"
-      . "----------------------------------------\n"
-      . "Ad soyad : {$name}\n"
-      . "E-posta  : {$email}\n"
-      . "Konu     : {$subject}\n"
-      . "Dil      : " . strtoupper($lang) . "\n"
-      . "Tarih    : " . date('d.m.Y H:i') . "\n"
-      . "----------------------------------------\n\n"
-      . $message . "\n\n"
-      . "----------------------------------------\n"
-      . "Yanıtla'ya basarak doğrudan {$email} adresine cevap verebilirsin.\n";
+$text = "Merhaba,\n\nswipeverse.net iletişim formu üzerinden yeni bir talep geldi.\n\n"
+      . "Ad soyad: {$name}\n"
+      . "E-posta: {$email}\n"
+      . "Konu: {$subject}\n"
+      . "Tarih: " . date('d.m.Y H:i') . "\n\n"
+      . "Mesaj:\n{$message}\n\n"
+      . "Bu e-postayı yanıtlayarak doğrudan {$name} ile iletişime geçebilirsin.\n\n"
+      . "SwipeVerse\nhttps://swipeverse.net\n";
+$e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
+$html = '<!doctype html><html lang="tr"><body style="margin:0;padding:24px;background:#f4f2fa;font-family:Arial,Helvetica,sans-serif;color:#1d1530">'
+      . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden">'
+      . '<tr><td style="background:#160b30;padding:18px 24px;color:#ffffff;font-size:18px;font-weight:bold">SwipeVerse &middot; Yeni talep</td></tr>'
+      . '<tr><td style="padding:24px;font-size:15px;line-height:1.6">'
+      . '<p style="margin:0 0 16px">Merhaba, swipeverse.net iletişim formu üzerinden yeni bir talep geldi.</p>'
+      . '<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px;margin-bottom:16px">'
+      . '<tr><td style="padding:4px 16px 4px 0;color:#6b6385">Ad soyad</td><td style="padding:4px 0"><b>' . $e($name) . '</b></td></tr>'
+      . '<tr><td style="padding:4px 16px 4px 0;color:#6b6385">E-posta</td><td style="padding:4px 0">' . $e($email) . '</td></tr>'
+      . '<tr><td style="padding:4px 16px 4px 0;color:#6b6385">Konu</td><td style="padding:4px 0">' . $e($subject) . '</td></tr>'
+      . '<tr><td style="padding:4px 16px 4px 0;color:#6b6385">Tarih</td><td style="padding:4px 0">' . date('d.m.Y H:i') . '</td></tr></table>'
+      . '<div style="background:#f4f2fa;border-radius:10px;padding:14px 16px;white-space:pre-wrap">' . nl2br($e($message)) . '</div>'
+      . '<p style="margin:16px 0 0;color:#6b6385;font-size:13px">Bu e-postayı yanıtlayarak doğrudan ' . $e($name) . ' ile iletişime geçebilirsin.</p>'
+      . '</td></tr><tr><td style="padding:14px 24px;border-top:1px solid #eee;font-size:12px;color:#8a83a3">SwipeVerse &middot; swipeverse.net</td></tr></table></body></html>';
 
 $cfg = sv_mail_config();
 if ($cfg === null) {
     error_log('SwipeVerse contact: mail not configured (open /setup-mail.php)');
     respond(false, 'send', $isAjax, $back);
 }
-$err = sv_smtp_send($cfg, TO_EMAIL, 'SwipeVerse İletişim: ' . $subject, $body, $email, $name);
+$err = sv_smtp_send($cfg, TO_EMAIL, 'Yeni talep: ' . $subject, $text, $email, $name, $html);
 if ($err !== null) error_log('SwipeVerse contact SMTP error: ' . $err);
 $sent = $err === null;
 
