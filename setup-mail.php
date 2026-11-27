@@ -16,10 +16,10 @@ if (!$done && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     } elseif ($pass === '') {
         $msg = 'Şifre boş olamaz.';
     } else {
-        $cfg = ['user' => 'info@swipeverse.net', 'pass' => $pass, 'host' => 'ssl://smtp.hostinger.com:465'];
+        $cfg = ['user' => 'talep@swipeverse.net', 'pass' => $pass, 'host' => 'ssl://smtp.hostinger.com:465'];
         [$fp, $err] = sv_smtp_open($cfg);
         if (!$fp) {
-            $msg = $err === 'auth' ? 'Şifre kabul edilmedi. info@swipeverse.net e-posta şifresini kontrol et.' : 'E-posta sunucusuna bağlanılamadı: ' . htmlspecialchars($err);
+            $msg = $err === 'auth' ? 'Şifre kabul edilmedi. talep@swipeverse.net şifresini kontrol et.' : 'E-posta sunucusuna bağlanılamadı: ' . htmlspecialchars($err);
         } else {
             fwrite($fp, "QUIT\r\n"); fclose($fp);
             $php = "<?php\nreturn " . var_export($cfg, true) . ";\n";
@@ -46,9 +46,9 @@ button{font:inherit;font-weight:700;color:#fff;border:0;border-radius:999px;padd
 <div class="c"><h1>İletişim formu e-posta kurulumu</h1>
 <?php if ($msg): ?><div class="m"><?= $msg ?></div><?php endif; ?>
 <?php if (!$ok): ?>
-<p>info@swipeverse.net e-posta hesabının şifresini gir. Şifre önce denenir, sonra web klasörünün dışında güvenli bir dosyaya kaydedilir ve bu sayfa kapanır.</p>
+<p>talep@swipeverse.net e-posta hesabının şifresini gir. Şifre önce denenir, sonra web klasörünün dışında güvenli bir dosyaya kaydedilir ve bu sayfa kapanır.</p>
 <form method="post" class="c" style="padding:0;border:0;background:none">
 <label>Kurulum kodu<input name="key" autocomplete="off" required></label>
-<label>info@swipeverse.net şifresi<input name="pass" type="password" autocomplete="current-password" required></label>
+<label>talep@swipeverse.net şifresi<input name="pass" type="password" autocomplete="current-password" required></label>
 <button type="submit">Kaydet ve test et</button></form>
 <?php endif; ?></div></body></html>
