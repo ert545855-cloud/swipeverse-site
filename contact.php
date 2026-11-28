@@ -84,14 +84,21 @@ $html = '<!doctype html><html lang="tr"><body style="margin:0;padding:24px;backg
       . '<p style="margin:16px 0 0;color:#6b6385;font-size:13px">Bu e-postayı yanıtlayarak doğrudan ' . $e($name) . ' ile iletişime geçebilirsin.</p>'
       . '</td></tr><tr><td style="padding:14px 24px;border-top:1px solid #eee;font-size:12px;color:#8a83a3">SwipeVerse &middot; swipeverse.net</td></tr></table></body></html>';
 
-$cfg = sv_mail_config();
-if ($cfg === null) {
-    error_log('SwipeVerse contact: mail not configured (open /setup-mail.php)');
-    respond(false, 'send', $isAjax, $back);
+$sent = false;
+// 1) Preferred: save straight into the info@ inbox.
+$inbox = sv_inbox_config();
+if ($inbox !== null) {
+    $msg = sv_build_message('talep@swipeverse.net', TO_EMAIL, 'Yeni talep: ' . $subject, $text, $html, $email, $name);
+    $err = sv_imap_append($inbox, $msg);
+    if ($err !== null) error_log('SwipeVerse contact IMAP error: ' . $err);
+    $sent = $err === null;
 }
-$err = sv_smtp_send($cfg, TO_EMAIL, 'Yeni talep: ' . $subject, $text, $email, $name, $html);
-if ($err !== null) error_log('SwipeVerse contact SMTP error: ' . $err);
-$sent = $err === null;
+// 2) Fallback: send by SMTP from talep@.
+if (!$sent && ($cfg = sv_mail_config()) !== null) {
+    $err = sv_smtp_send($cfg, TO_EMAIL, 'Yeni talep: ' . $subject, $text, $email, $name, $html);
+    if ($err !== null) error_log('SwipeVerse contact SMTP error: ' . $err);
+    $sent = $err === null;
+}
 
 if ($sent) {
     $hits[] = $now;

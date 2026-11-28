@@ -12,6 +12,52 @@ function sv_mail_config(): ?array {
     return is_array($cfg) && !empty($cfg['user']) && !empty($cfg['pass']) ? $cfg : null;
 }
 
+// ---- Direct delivery into the info@ inbox (IMAP APPEND), set up via setup-inbox.php ----
+const SV_INBOX_CONFIG = __DIR__ . '/../.swipeverse-inbox.php';
+
+function sv_inbox_config(): ?array {
+    if (!is_file(SV_INBOX_CONFIG)) return null;
+    $cfg = include SV_INBOX_CONFIG;
+    return is_array($cfg) && !empty($cfg['user']) && !empty($cfg['pass']) ? $cfg : null;
+}
+
+/** Opens an authenticated IMAP session. Returns [socket, null] or [null, error]. */
+function sv_imap_open(array $cfg): array {
+    $host = $cfg['host'] ?? 'ssl://imap.hostinger.com:993';
+    $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true]]);
+    $fp = @stream_socket_client($host, $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $ctx);
+    if (!$fp) return [null, "connect: $errstr"];
+    stream_set_timeout($fp, 20);
+    $greet = fgets($fp, 2048);
+    if ($greet === false || !str_starts_with($greet, '* OK')) { fclose($fp); return [null, 'greeting']; }
+    fwrite($fp, 'a1 AUTHENTICATE PLAIN ' . base64_encode("\0" . $cfg['user'] . "\0" . $cfg['pass']) . "\r\n");
+    [$ok] = sv_imap_wait($fp, 'a1');
+    if (!$ok) { fclose($fp); return [null, 'auth']; }
+    return [$fp, null];
+}
+
+function sv_imap_wait($fp, string $tag): array {
+    while (($line = fgets($fp, 4096)) !== false) {
+        if (str_starts_with($line, "$tag ")) return [str_starts_with($line, "$tag OK"), trim($line)];
+    }
+    return [false, 'eof'];
+}
+
+/** Saves a message (unread) into the mailbox INBOX. Returns null on success. */
+function sv_imap_append(array $cfg, string $message): ?string {
+    [$fp, $err] = sv_imap_open($cfg);
+    if (!$fp) return $err;
+    $message = preg_replace("/\r?\n/", "\r\n", $message);
+    fwrite($fp, 'a2 APPEND INBOX {' . strlen($message) . "}\r\n");
+    $cont = fgets($fp, 2048);
+    if ($cont === false || $cont[0] !== '+') { fclose($fp); return 'append: ' . trim((string)$cont); }
+    fwrite($fp, $message . "\r\n");
+    [$ok, $resp] = sv_imap_wait($fp, 'a2');
+    fwrite($fp, "a3 LOGOUT\r\n");
+    fclose($fp);
+    return $ok ? null : "append: $resp";
+}
+
 /** Opens an authenticated SMTP session. Returns [socket, null] or [null, error]. */
 function sv_smtp_open(array $cfg): array {
     $host = $cfg['host'] ?? 'ssl://smtp.hostinger.com:465';
