@@ -4,6 +4,9 @@ DirectoryIndex index.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # Yalnız kendi alt alan adından hizmet ver (ana alan adı altındaki klasör yolundan erişilemez)
+  RewriteCond %{HTTP_HOST} !^vexora-k7m9\.swipeverse\.net$ [NC]
+  RewriteRule ^ - [R=404,L]
   # Yalnız HTTPS
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https

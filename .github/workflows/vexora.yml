@@ -1,0 +1,41 @@
+# VEXORA: her gönderimde tip denetimi, derleme ve veritabanı güvenlik (RLS) testleri.
+# Testler geçerse derleme çıktısı "vexora-dist" dalına yazılır; Hostinger alt alan adı yalnız bu daldan güncellenir.
+# Bu iş akışı yalnız "vexora" dalında çalışır; ana site (main) etkilenmez.
+name: vexora
+on:
+  push:
+    branches: [vexora]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: vexora, cancel-in-progress: false }
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults: { run: { working-directory: vexora } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: vexora/package-lock.json }
+      - run: npm ci
+      - name: Gizli anahtar taraması
+        run: node scripts/check-secrets.mjs
+      - name: Veritabanı migration + RLS testleri
+        env: { PGHOST: localhost, PGPORT: '5432', PGUSER: postgres, PGPASSWORD: postgres }
+        run: supabase/tests/run.sh
+      - name: Tip denetimi ve derleme
+        run: npm run build
+      - name: Yayın dalına yaz (vexora-dist)
+        if: github.ref == 'refs/heads/vexora'
+        run: |
+          cd dist
+          git init -q -b vexora-dist
+          git config user.name "vexora-ci"; git config user.email "vexora-ci@users.noreply.github.com"
+          git add -A && git commit -qm "VEXORA derleme ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" vexora-dist
