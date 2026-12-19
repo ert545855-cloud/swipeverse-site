@@ -33,9 +33,16 @@ jobs:
         run: npm run build
       - name: Yayın dalına yaz (vexora-dist)
         if: github.ref == 'refs/heads/vexora'
+        env: { REPO_URL: "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" }
         run: |
-          cd dist
-          git init -q -b vexora-dist
+          # Her derleme mevcut yayın dalının üstüne eklenir; Hostinger çekişi böylece ileri sarma ile güncellenir.
+          rm -rf ../_yayin
+          git clone -q --depth 1 -b vexora-dist "$REPO_URL" ../_yayin || (mkdir ../_yayin && git -C ../_yayin init -q -b vexora-dist)
+          find ../_yayin -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a dist/. ../_yayin/
+          cd ../_yayin
           git config user.name "vexora-ci"; git config user.email "vexora-ci@users.noreply.github.com"
-          git add -A && git commit -qm "VEXORA derleme ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" vexora-dist
+          git add -A
+          git diff --cached --quiet && { echo "Yayın dalında değişiklik yok."; exit 0; }
+          git commit -qm "VEXORA derleme ${GITHUB_SHA::7}"
+          git push "$REPO_URL" HEAD:vexora-dist
