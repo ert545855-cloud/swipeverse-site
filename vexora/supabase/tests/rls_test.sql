@@ -82,3 +82,42 @@ do $$ begin
 end $$;
 reset role;
 select 'TÜM RLS TESTLERİ GEÇTİ' as sonuc;
+
+-- 8) İlk sahip yalnız izinli e-postayla ve üye listesi boşken tanımlanır
+reset role;
+create temp table _m as select * from vexora.members;
+alter table vexora.company_members disable trigger company_members_audit; alter table vexora.members disable trigger members_audit;
+delete from vexora.user_prefs; delete from vexora.company_members; delete from vexora.members;
+insert into vexora.bootstrap_owner(email) values ('owner@test');
+select set_config('request.jwt.claims', json_build_object('sub','00000000-0000-0000-0000-00000000000c','aal','aal2','email','yabanci@test')::text, false);
+set role authenticated;
+do $$ begin begin perform vexora.claim_first_owner('x'); raise exception 'T8: izinsiz e-posta sahip oldu'; exception when others then if sqlerrm like 'T8%' then raise; end if; end; end $$;
+reset role;
+select set_config('request.jwt.claims', json_build_object('sub','00000000-0000-0000-0000-00000000000a','aal','aal1','email','owner@test')::text, false);
+set role authenticated;
+do $$ begin begin perform vexora.claim_first_owner('x'); raise exception 'T8: aal1 ile sahip oldu'; exception when others then if sqlerrm like 'T8%' then raise; end if; end; end $$;
+reset role;
+select set_config('request.jwt.claims', json_build_object('sub','00000000-0000-0000-0000-00000000000a','aal','aal2','email','OWNER@test')::text, false);
+set role authenticated;
+select vexora.claim_first_owner('Sahip');
+do $$ begin begin perform vexora.claim_first_owner('x'); raise exception 'T8: ikinci kez sahip oldu'; exception when others then if sqlerrm like 'T8%' then raise; end if; end; end $$;
+reset role;
+-- bootstrap tablosu istemciden okunamaz
+set role authenticated;
+do $$ begin begin perform 1 from vexora.bootstrap_owner; raise exception 'T8: bootstrap okundu'; exception when insufficient_privilege then null; when others then if sqlerrm like 'T8%' then raise; end if; end; end $$;
+reset role;
+
+-- 9) Oturum sonlandırma: başkasının oturumunu yalnız sahip kapatır
+insert into auth.sessions(id, user_id) values ('11111111-1111-1111-1111-111111111111','00000000-0000-0000-0000-00000000000b');
+insert into vexora.members(user_id, display_name, role) values ('00000000-0000-0000-0000-00000000000b','Personel','staff');
+select set_config('request.jwt.claims', json_build_object('sub','00000000-0000-0000-0000-00000000000b','aal','aal2','email','staff@test','session_id','x')::text, false);
+set role authenticated;
+do $$ begin if (select count(*) from vexora.my_sessions()) <> 1 then raise exception 'T9: kendi oturumunu görmedi'; end if; end $$;
+do $$ begin begin perform vexora.end_all_sessions('00000000-0000-0000-0000-00000000000a'); raise exception 'T9: personel sahibin oturumunu kapattı'; exception when others then if sqlerrm like 'T9%' then raise; end if; end; end $$;
+reset role;
+select set_config('request.jwt.claims', json_build_object('sub','00000000-0000-0000-0000-00000000000a','aal','aal2','email','owner@test','session_id','y')::text, false);
+set role authenticated;
+select vexora.end_all_sessions('00000000-0000-0000-0000-00000000000b');
+reset role;
+do $$ begin if exists (select 1 from auth.sessions where user_id = '00000000-0000-0000-0000-00000000000b') then raise exception 'T9: oturum kapanmadı'; end if; end $$;
+select 'OTURUM VE SAHİP TESTLERİ GEÇTİ' as sonuc;
