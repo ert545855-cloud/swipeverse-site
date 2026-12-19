@@ -14,6 +14,8 @@ DirectoryIndex index.html
   # Kaynak haritaları ve gizli dosyalar yayınlanmaz
   RewriteRule (^|/)\. - [F]
   RewriteRule \.map$ - [F]
+  # Barındırma sağlayıcısının yer tutucu dosyaları ve PHP çalıştırılmaz
+  RewriteRule \.(php|phtml|phar)$ - [F,NC]
   # Tek sayfa uygulama yönlendirmesi
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
