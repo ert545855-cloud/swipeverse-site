@@ -29,6 +29,8 @@ jobs:
       - name: Veritabanı migration + RLS testleri
         env: { PGHOST: localhost, PGPORT: '5432', PGUSER: postgres, PGPASSWORD: postgres }
         run: supabase/tests/run.sh
+      - name: Arayüz birim testleri
+        run: npm test
       - name: Tip denetimi ve derleme
         run: npm run build
       - name: Yayın dalına yaz (vexora-dist)

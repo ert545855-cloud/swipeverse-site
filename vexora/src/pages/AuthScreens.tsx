@@ -83,34 +83,75 @@ export function SetPassword() {
   );
 }
 
+// Kurulum sırasında aynı QR kodu korunur: sayfa yenilense, sekme arka plana gidip geri gelse ya da ekran yeniden
+// açılsa ya da davet bağlantısı yeni sekmede açılsa bile yeni gizli anahtar üretilmez. (Önceki sürüm her açılışta yeni
+// anahtar üretiyordu; doğrulayıcı uygulamada taranmış eski QR'ın kodları bu yüzden reddediliyordu.) Kayıt bu tarayıcıda
+// en çok 30 dakika tutulur; doğrulanınca, çıkışta ya da süre dolunca silinir.
+type Pending = { uid: string; id: string; qr: string; secret: string; at: number };
+const PENDING_KEY = 'vexora-mfa-kurulum';
+const PENDING_TTL = 30 * 60000;
+const readPending = (uid: string): Pending | null => {
+  try {
+    const p = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
+    if (p && p.uid === uid && Date.now() - p.at < PENDING_TTL) return p;
+    localStorage.removeItem(PENDING_KEY); return null;
+  } catch { return null; }
+};
+let enrolling: Promise<Pending | null> | null = null; // aynı anda iki kurulum açılmasın
+
+export async function getOrCreatePending(uid: string, fresh: boolean): Promise<{ p: Pending | null; error?: string }> {
+  const { data } = await supabase.auth.mfa.listFactors();
+  const unverified = (data?.all || []).filter((x) => x.factor_type === 'totp' && x.status !== 'verified');
+  const saved = fresh ? null : readPending(uid);
+  if (saved && unverified.some((x) => x.id === saved.id)) {
+    // Kayıtlı kurulum hâlâ geçerli: başka yarım kurulumlar varsa temizle, bunu koru.
+    for (const x of unverified) if (x.id !== saved.id) await supabase.auth.mfa.unenroll({ factorId: x.id });
+    return { p: saved };
+  }
+  for (const x of unverified) await supabase.auth.mfa.unenroll({ factorId: x.id });
+  const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  const { data: en, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `VEXORA ${stamp}`, issuer: 'SWIPEVERSE PRIVATE' });
+  if (error || !en) return { p: null, error: error?.message || 'Kurulum başlatılamadı.' };
+  const p: Pending = { uid, id: en.id, qr: en.totp.qr_code, secret: en.totp.secret, at: Date.now() };
+  localStorage.setItem(PENDING_KEY, JSON.stringify(p));
+  return { p };
+}
+
 export function MfaSetup() {
-  const { signOut, refresh } = useAuth();
-  const [f, setF] = useState<{ id: string; qr: string; secret: string } | null>(null);
+  const { signOut, refresh, session } = useAuth();
+  const uid = session?.user.id || '';
+  const [f, setF] = useState<Pending | null>(null);
   const [code, setCode] = useState(''); const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    (async () => {
-      // Yarım kalmış (doğrulanmamış) TOTP kurulumları temizlenir, yenisi açılır.
-      const { data } = await supabase.auth.mfa.listFactors();
-      for (const x of (data?.all || []).filter((x) => x.status !== 'verified')) await supabase.auth.mfa.unenroll({ factorId: x.id });
-      const { data: en, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `VEXORA ${new Date().toISOString().slice(0, 10)}`, issuer: 'SWIPEVERSE PRIVATE' });
-      if (error) { setErr(trMsg(error.message)); return; }
-      setF({ id: en.id, qr: en.totp.qr_code, secret: en.totp.secret });
-    })();
-  }, []);
+  const [wrong, setWrong] = useState(0);
+  const load = async (fresh: boolean) => {
+    if (!uid) return;
+    setErr(null); setF(null); setCode(''); setWrong(0);
+    if (!enrolling) enrolling = getOrCreatePending(uid, fresh).then((r) => { if (r.error) setErr(trMsg(r.error)); return r.p; }).finally(() => { enrolling = null; });
+    const p = await enrolling;
+    if (p) setF(p);
+  };
+  useEffect(() => { load(false); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [uid]);
   return (
-    <Card title="İki aşamalı doğrulamayı kur" sub="Zorunludur. Google Authenticator, 1Password, Authy ya da Apple Parolalar ile kodu tara, sonra 6 haneli kodu yaz.">
+    <Card title="İki aşamalı doğrulamayı kur" sub="Zorunludur. Google Authenticator, Microsoft Authenticator, 1Password, Authy ya da Apple Parolalar ile bu QR kodu tara, sonra uygulamanın gösterdiği 6 haneli kodu yaz.">
       <form onSubmit={async (e) => {
         e.preventDefault(); if (!f) return; setBusy(true); setErr(null);
-        const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: f.id, code: code.replace(/\s/g, '') });
+        const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: f.id, code: code.replace(/\D/g, '') });
         setBusy(false);
-        if (error) { setErr(trMsg(error.message)); await logEvent('mfa_başarısız', { adim: 'kurulum' }); return; }
+        if (error) { setWrong((n) => n + 1); setErr(trMsg(error.message)); await logEvent('mfa_başarısız', { adim: 'kurulum' }); return; }
+        localStorage.removeItem(PENDING_KEY);
         await logEvent('mfa_kuruldu', { tur: 'totp' }); refresh();
       }}>
-        {f ? <><div className="qr"><img src={f.qr} alt="Doğrulama uygulaması için QR kod" /></div><div className="faint">Tarayamazsan bu anahtarı elle gir:</div><div className="code">{f.secret}</div></> : !err && <div className="faint">Hazırlanıyor…</div>}
+        {f ? <>
+          <div className="qr"><img src={f.qr} alt="Doğrulama uygulaması için QR kod" /></div>
+          <div className="faint">Tarayamazsan bu anahtarı elle gir:</div><div className="code">{f.secret}</div>
+          <div className="faint">Uygulamada daha önce eklenmiş “SWIPEVERSE PRIVATE” kayıtları varsa sil; yalnız bu QR koddan gelen kod çalışır.</div>
+        </> : !err && <div className="faint">Hazırlanıyor…</div>}
         <div className="field"><label htmlFor="otp">6 haneli kod</label><input id="otp" className="input" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" required value={code} onChange={(e) => setCode(e.target.value)} /></div>
         <Err msg={err} />
+        {wrong >= 2 && <div className="faint">Kod tutmuyorsa: telefonunun saati otomatik ayarlı olmalı ve uygulamadaki kayıt bu ekrandaki QR koddan eklenmiş olmalı.</div>}
         <button className="btn primary" disabled={busy || !f}>Doğrula ve etkinleştir</button>
-        <button type="button" className="btn ghost" onClick={() => signOut()}>Çıkış yap</button>
+        <button type="button" className="btn" disabled={busy} onClick={() => load(true)}>Yeni QR kod oluştur</button>
+        <button type="button" className="btn ghost" onClick={() => { localStorage.removeItem(PENDING_KEY); signOut(); }}>Çıkış yap</button>
       </form>
     </Card>
   );
