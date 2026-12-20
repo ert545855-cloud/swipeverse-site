@@ -7,6 +7,7 @@ Varsayılan ya da sabit yönetici şifresi yoktur. Dışarıdan kayıt yoktur.
    (Bu projenin Auth tablosunda kullanıcı yok; SwipeUp kendi kimlik sistemini kullandığı için etkilenmez.)
 2. Authentication → URL Configuration → Site URL ve Redirect URLs: `https://vexora-k7m9.swipeverse.net`
 3. Authentication → Multi-Factor: **TOTP açık**, **WebAuthn (passkey) açık**.
+4. Project Settings → Data API → **Exposed schemas** listesine `vexora` ekle. (Eklenmezse giriş sonrası "Invalid schema: vexora" hatası çıkar. Şemadaki her tablo RLS ile korunur; anonim rol hiçbir tabloyu okuyamaz.)
 
 ## 2. İlk sahip hesabı
 1. SQL Editor'da yalnız bir kez, kendi e-postanla:
@@ -14,7 +15,7 @@ Varsayılan ya da sabit yönetici şifresi yoktur. Dışarıdan kayıt yoktur.
    insert into vexora.bootstrap_owner(email) values ('SENIN-EPOSTAN');
    ```
 2. Authentication → Users → **Invite user** ile aynı e-postayı davet et.
-3. E-postadaki bağlantıyla panele gel: şifre belirle (en az 14 karakter, büyük/küçük harf ve rakam), doğrulayıcı uygulamayı ekle, adını yaz → hesabın **sahip** olur. Bu adım üye listesi boşken yalnız bir kez çalışır.
+3. E-postadaki bağlantıyla panele gel: şifre belirle (doğrulayıcı uygulamada eski "SWIPEVERSE PRIVATE" kayıtları varsa sil; ekrandaki QR kodu yalnız "Yeni QR kod oluştur" ile değişir) (en az 14 karakter, büyük/küçük harf ve rakam), doğrulayıcı uygulamayı ekle, adını yaz → hesabın **sahip** olur. Bu adım üye listesi boşken yalnız bir kez çalışır.
 4. Diğer kişileri panelden Sistem → Üyeler → Davet ile ekle; rol ve şirket yetkisi orada verilir.
 
 ## 3. Edge Function gizli anahtarları
