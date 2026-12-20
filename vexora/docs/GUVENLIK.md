@@ -31,3 +31,13 @@
 | `swipeverse.net/vexora-app/` (ana alan adı üzerinden klasör) | 404 |
 | HTTPS ve SSL | Etkin |
 | Ana site swipeverse.net | Değişmedi, açılıyor (son dağıtım 28.11.2026) |
+
+## Canlı, sahip hesabıyla doğrulama (20.12.2026)
+| Test | Sonuç |
+|---|---|
+| Sahip hesabı: davet → şifre → TOTP → sahip tanımlama | Tamamlandı (ilk sahip kaydı bir kez kullanıldı) |
+| Sahip, iki aşamalı oturumla (aal2) | 5 şirket, 8 PANAMA adımı, denetim kaydı ve bağlantılar görünür, rol "owner" |
+| Aynı hesap tek faktörlü oturumla (aal1) | Hiçbir veri görünmez |
+| Üye olmayan bir hesap (aal2) | Hiçbir veri görünmez |
+| Gizli anahtarı girilmemiş servis çağrıları | "Erişim bekliyor: … tanımlı değil" mesajı, sahte veri yok |
+| TOTP kurulumu | QR yeniden açılışta korunuyor (birim testleri geçti) |
